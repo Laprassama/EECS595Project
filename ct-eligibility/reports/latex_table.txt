@@ -1,0 +1,9 @@
+\begin{tabular}{lc}
+\toprule
+Model & Macro-F1\\\midrule
+Random & 0.23\\
+Majority & 0.31\\
+Keyword/Regex Rules & 0.12\\
+BM25-like & 0.13\\
+\bottomrule
+\end{tabular}

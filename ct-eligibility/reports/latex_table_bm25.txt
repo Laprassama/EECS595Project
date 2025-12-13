@@ -1,0 +1,6 @@
+\begin{tabular}{lccc}
+\toprule
+Model & Macro-F1 & Low & High\\\midrule
+BM25 (dev-tuned) & 0.32 & 0.30 & 0.60\\
+\bottomrule
+\end{tabular}

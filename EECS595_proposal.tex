@@ -1,0 +1,80 @@
+
+\documentclass[11pt]{article}
+\usepackage[review]{acl} % remove [review] if not required
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{CJKutf8} % for Chinese appendix
+
+\title{Clinical Trial Eligibility Matching from Clinical Notes}
+
+\author{Haowen Wu \\ University of Michigan \\ \texttt{your\_email@umich.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Screening patients for clinical trials requires matching long clinical notes against complex inclusion/exclusion criteria. This manual process is slow, costly, and error-prone. We study a measurable formulation: given a de-identified clinical note snippet and one atomic eligibility criterion, decide whether the note satisfies the criterion. Our proposal emphasizes the problem, data, and evaluation---not model specifics---and uses non-Kaggle public sources (ClinicalTrials.gov criteria and de-identified notes). We will evaluate with F1, AUROC, and AUPRC, and compare against random, majority, keyword/regex, and BM25 baselines.
+\end{abstract}
+
+\section{Introduction}
+Screening for trials often involves checking heterogeneous clinical notes against complex criteria. This creates delays in recruitment and risks inconsistent decisions. We focus on the question: \emph{Can eligibility decisions be made more accurately, consistently, and auditable from text?} We avoid open-ended generation and instead study a tractable classification problem at the level of a single criterion and a short note snippet, enabling objective metrics and transparent baselines.
+
+\section{NLP Task Definition}
+\textbf{Input}: (i) a de-identified clinical note sentence/paragraph (e.g., discharge summary) and (ii) one atomic eligibility criterion (inclusion or exclusion) from a registered trial.\\
+\textbf{Output}: a binary label (\textsc{satisfied} vs.\ \textsc{not satisfied}). Optionally, a third label \textsc{uncertain} (\textit{insufficient evidence}) if the snippet does not decide the criterion.\\
+\textbf{Scope}: text--text matching only; no text generation. Multi-criterion patient-level aggregation is out of scope for the proposal phase.\\
+\textbf{Unit of analysis}: (note, criterion) pairs. We will evaluate on both balanced and imbalanced settings.
+
+\section{Data (non-Kaggle)}
+\paragraph{Criteria source.} ClinicalTrials.gov public records provide inclusion/exclusion criteria. We will segment criteria into atomic statements via rule-based sentence/clause splitting.\\
+\paragraph{Clinical text source.} Public, de-identified clinical note corpora (e.g., MIMIC-III/IV discharge summaries; subject to access terms). If credentialed access is delayed, we will use open sample notes/case reports from public repositories and/or a small in-house annotation over publicly available de-identified notes.\\
+\paragraph{Pair construction.} Positive pairs link snippets with explicit evidence (e.g., age $\geq$ 18; diagnosis keywords; lab thresholds) to matching criteria. Hard negatives are semantically similar but non-matching snippets (e.g., conflicting ages; missing units). A manually verified gold test set of $\approx$300--500 pairs will support reliable evaluation.\\
+\paragraph{Ethics.} We will only use de-identified text, comply with dataset licenses, and not handle PHI.
+
+\section{Related Work}
+We build on prior work in clinical databases and trial reporting \citep{zarin2011clinicaltrials,johnson2016mimic}, classical term weighting and retrieval \citep{robertson1995okapi}, and clinical negation handling \citep{chapman2001simple}. Our design emphasizes measurable, auditable decisions rather than generation.
+
+\section{Evaluation}
+\paragraph{Metrics.} Precision/Recall/F1 (macro and micro), AUROC, and AUPRC for class imbalance. We will also report per-criterion and per-section breakdowns.\\
+\paragraph{Baselines.} (1) Random (uniform or prior-weighted); (2) Majority class; (3) Keyword/regex rules from criterion tokens, synonyms, negation cues; (4) BM25 retrieval + threshold: retrieve top-$k$ evidence sentences for a criterion; predict \textsc{satisfied} if the score $\geq \tau$.\\
+\paragraph{Ablations (time permitting).} With/without number and unit normalization; with/without negation/uncertainty handling.\\
+\paragraph{Success criteria.} Learned approaches should exceed BM25 and rule baselines by $\geq$ 5--10 F1 points on the gold test set, with gains replicating across balanced/imbalanced splits.
+
+\section{Work Plan}
+\textbf{Week 1}: Criteria segmentation; secure text sources; draft annotation guidelines; implement random/majority baselines.\\
+\textbf{Week 2}: Implement keyword/regex and BM25 baselines; build train/dev/test splits; add number/unit normalization.\\
+\textbf{Week 3}: Error analysis on baselines; refine pair construction and negation handling; finalize gold test set ($\geq$300--500 pairs).\\
+\textbf{Week 4 (optional)}: Lightweight learned model (e.g., linear classifier over TF-IDF or small encoder); full evaluation; write-up of findings and limitations.
+
+\section{Risks and Ethics}
+\textbf{Data access.} If credentialed access to MIMIC is delayed, we will switch to open sample notes/case reports plus small in-house annotations.\\
+\textbf{Label noise.} Criteria and notes can be ambiguous; we will use clear annotation rules, double-check a subset, and report inter-annotator agreement.\\
+\textbf{Ethics.} Only de-identified text; adhere to licenses; no attempt to infer identities; document potential biases (e.g., site-specific styles).
+
+\appendix
+\section{Chinese Translation (Appendix)}
+\begin{CJK}{UTF8}{gbsn}
+\textbf{摘要}：临床试验入组需要将冗长的病历文本与复杂的入/排标准逐条匹配，纯人工流程缓慢、昂贵且易出错。我们研究一个可量化的设定：给定一段去标识化的病历片段与一条原子化的入/排标准，判断是否满足该标准。方案强调问题、数据与评估而非具体模型，使用非 Kaggle 的公开来源（ClinicalTrials.gov 的标准与去标识文本）。我们将采用 F1、AUROC、AUPRC 指标，并与随机、多数类、关键词/正则与 BM25 基线比较。
+
+\textbf{引言}：临床试验筛选常需把异质的病历与复杂标准逐一对照，导致招募延迟与判定不一致。我们关注能否基于文本做出更\textbf{准确、稳定、可追溯}的入排判定，避免开放式生成，转而在“单条标准 × 短文本”层面进行可度量的分类研究，以实现客观指标与透明基线。
+
+\textbf{任务定义}：\textbf{输入}为去标识病历句子/段落与一条原子化入/排标准；\textbf{输出}为二分类（满足/不满足），可选第三类“不确定/证据不足”。\textbf{范围}仅限文本—文本匹配，不做文本生成；患者级聚合暂不纳入。\textbf{分析单元}为（文本，标准）成对样本，包含均衡与不均衡两种设置。
+
+\textbf{数据（非 Kaggle）}：从 ClinicalTrials.gov 提取入/排标准并做原子化切分；病历文本来自公开去标识语料（如 MIMIC 出院小结，遵循访问条款），若访问延迟则改用公开样例/病例报告并辅以小规模自建标注。正样本为明确证据对应的匹配，困难负样本为语义相近但不满足者；抽取约 300--500 对作为人工核验的金标准测试集。仅使用去标识文本并遵守许可。
+
+\textbf{评估}：使用宏/微 F1、AUROC、AUPRC，并给出按标准类型与文档部分的分解结果。基线包括随机、多数类、关键词/正则、BM25+阈值。可做数值/单位归一化与否定/不确定性处理的消融。成功标准为在金测集上较规则与 BM25 基线的 F1 提升≥5--10，并在均衡/不均衡划分下复现。
+
+\textbf{计划}：第1周完成标准切分、数据源与规则基线；第2周实现关键词/正则与 BM25、构建数据划分、加入数值/单位归一化；第3周做误差分析、完善否定处理、定版金测集；第4周（可选）实现轻量学习器并完成评估与撰写。
+
+\textbf{风险与伦理}：若 MIMIC 审核未过则采用公开样例+小规模标注；通过明确规范与抽样复核缓解标注歧义；仅用去标识文本、遵守许可、不尝试识别个体，并记录潜在偏倚。
+\end{CJK}
+
+\bibliographystyle{acl_natbib}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,6 @@
+\begin{tabular}{lccc}
+\toprule
+Model & Macro-F1 & AUROC & AUPRC\\\midrule
+TFIDF+LR & 0.97 & 0.99 & 0.99\\
+\bottomrule
+\end{tabular}

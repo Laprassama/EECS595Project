@@ -1,0 +1,11 @@
+Best thresholds (dev): low=0.30, high=0.60, dev Macro-F1=0.3170
+
+               precision    recall  f1-score   support
+
+    SATISFIED      0.000     0.000     0.000      1085
+NOT_SATISFIED      0.871     0.989     0.926     25076
+    UNCERTAIN      0.104     0.013     0.023      2639
+
+     accuracy                          0.862     28800
+    macro avg      0.325     0.334     0.316     28800
+ weighted avg      0.768     0.862     0.808     28800

@@ -1,0 +1,2 @@
+Model,MacroF1,LowThresh,HighThresh
+BM25 (dev-tuned),0.31627976132569446,0.3,0.6
